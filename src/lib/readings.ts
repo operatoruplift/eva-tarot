@@ -267,7 +267,12 @@ export async function getReading(input: ReadingRequest): Promise<ReadingResult> 
       const code = typeof result.code === 'string' ? result.code : undefined;
       const creditStatus = result.creditStatus === 'refunded' || result.creditStatus === 'pending' ? result.creditStatus : undefined;
       if (creditStatus === 'refunded' || code === 'reading_ended' || code === 'reading_expired') readingAttempts.clear(attempt);
-      throw new ReadingServiceError(typeof result.error === 'string' ? result.error : 'We could not finish your reading. Please try again in a moment.', response.status, code, creditStatus);
+      // The shop holds the reading credits, so when it is down readings stop too. Somebody asking
+      // a question needs to hear that, not that "payments" are unavailable.
+      const message = response.status === 503 && code === 'commerce_unavailable'
+        ? 'Online AI is not available right now. Your question is kept here. Please try again later.'
+        : typeof result.error === 'string' ? result.error : 'We could not finish your reading. Please try again in a moment.';
+      throw new ReadingServiceError(message, response.status, code, creditStatus);
     }
     if (result.mode === 'demo') throw new Error('Online AI is not available right now. Your question is kept here. Please try again later.');
     if (result.mode === 'ai' && typeof result.text === 'string' && result.text.trim()) {

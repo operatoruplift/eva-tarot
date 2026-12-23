@@ -296,6 +296,12 @@ test('hosted client never substitutes preset text for unavailable AI or provider
   await assert.rejects(getReading(clientRequest));
   globalThis.fetch = async () => Response.json({ error: 'Try again shortly.' }, { status: 503 });
   await assert.rejects(getReading(clientRequest), /Try again shortly/);
+  // The shop holds reading credits, so its outage stops readings too: say so in the reader's terms.
+  globalThis.fetch = async () => Response.json({ error: 'Payments are temporarily unavailable. Please try again.', code: 'commerce_unavailable' }, { status: 503 });
+  await assert.rejects(getReading(clientRequest), error => error.status === 503 && error.code === 'commerce_unavailable' && /^Online AI is not available right now\. Your question is kept here\./.test(error.message));
+  // Other shop answers, such as asking too often, keep their own words.
+  globalThis.fetch = async () => Response.json({ error: 'Please wait a moment.', code: 'commerce_unavailable' }, { status: 429 });
+  await assert.rejects(getReading(clientRequest), /Please wait a moment/);
   globalThis.fetch = async () => Response.json({ mode: 'ai', text: 'Your reflection.' });
   assert.deepEqual(await getReading(clientRequest), { mode: 'ai', text: 'Your reflection.' });
   globalThis.fetch = async () => Response.json({ mode: 'ai', text: '' });
