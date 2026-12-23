@@ -33,7 +33,7 @@ export const vi: Record<string, string> = {
   'Your question is kept here. Continue with Online AI when you’re ready.': 'Câu hỏi của bạn vẫn ở đây. Tiếp tục với AI trực tuyến khi bạn sẵn sàng.',
   'Your choice applies to this visit. This browser could not remember it.': 'Lựa chọn có hiệu lực trong lần truy cập này. Trình duyệt không thể lưu lựa chọn.',
   'Online AI · no download needed': 'AI trực tuyến · không cần tải về',
-  'Use Online AI': 'Dùng AI trực tuyến',
+  'Use on-device AI': 'Dùng AI trên thiết bị', 'Use Online AI': 'Dùng AI trực tuyến',
   'Online AI · messages sent for replies': 'AI trực tuyến · gửi tin nhắn để nhận phản hồi',
   'On-device AI · messages stay here': 'AI trên thiết bị · tin nhắn giữ tại đây',
   'Online AI works without a download and sends your conversation to Eva’s server and AI provider for replies. On-device AI is an optional experimental reader. AI can make mistakes; readings offer perspectives, not predictions.': 'AI trực tuyến không cần tải mô hình và gửi cuộc trò chuyện đến máy chủ Eva cùng nhà cung cấp AI để trả lời. AI trên thiết bị là tùy chọn thử nghiệm. AI có thể nhầm lẫn; trải bài gợi mở góc nhìn, không dự đoán tương lai.',

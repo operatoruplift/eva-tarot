@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { latestQuestion, hasReplyForCurrentSpread, hasReplyToLatestQuestion, cardsForQuestion } from '../src/lib/conversation-flow.ts';
+import { latestQuestion, canReadCardMeanings, hasReplyForCurrentSpread, hasReplyToLatestQuestion, cardsForQuestion } from '../src/lib/conversation-flow.ts';
 import { cards } from '../src/data/tarot.ts';
 
 const messages = [
@@ -15,6 +15,13 @@ test('a fresh draw uses the latest concern and requests a full reading',()=>{
   assert.equal(hasReplyForCurrentSpread(messages),false);
   assert.equal(hasReplyForCurrentSpread([...messages,{id:'a2',role:'assistant',text:'New reading',mode:'local'}]),true);
   assert.equal(hasReplyForCurrentSpread([...messages,{id:'r2',role:'assistant',text:'Reference',mode:'demo'}]),false);
+});
+test('card meanings are offered for a drawn spread until it has a reply of any kind',()=>{
+  assert.equal(canReadCardMeanings(messages.slice(0,2)),true,'cards drawn, nothing answered yet');
+  assert.equal(canReadCardMeanings(messages.slice(0,3)),false,'the first spread has its reply');
+  assert.equal(canReadCardMeanings(messages),true,'a new draw starts again');
+  assert.equal(canReadCardMeanings([...messages,{id:'r2',role:'assistant',text:'Reference',mode:'demo'}]),false,'the meanings are not offered twice');
+  assert.equal(canReadCardMeanings(messages.slice(0,1)),false,'a conversation without cards has none');
 });
 test('an earlier question keeps its own cards after a later spread is drawn',()=>{
   assert.deepEqual(cardsForQuestion(messages,'q1'),messages[1].cards);

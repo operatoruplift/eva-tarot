@@ -13,6 +13,13 @@ export function hasReplyForCurrentSpread(messages: readonly Message[]): boolean 
   return messages.slice(drawIndex + 1).some(message => message.role === 'assistant' && (message.mode === 'local' || message.mode === 'ai'));
 }
 
+/** The built-in card meanings can stand in for a reply until the current draw has one of any kind. */
+export function canReadCardMeanings(messages: readonly Message[]): boolean {
+  let drawIndex = -1;
+  messages.forEach((message, index) => { if (message.cards?.length) drawIndex = index; });
+  return drawIndex >= 0 && !messages.slice(drawIndex + 1).some(message => message.role === 'assistant' && Boolean(message.mode));
+}
+
 export function hasReplyToLatestQuestion(messages: readonly Message[]): boolean {
   let questionIndex = -1;
   messages.forEach((message, index) => { if (message.role === 'user') questionIndex = index; });

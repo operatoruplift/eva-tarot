@@ -78,8 +78,13 @@ Online AI is the default reader, so there is no model download and no WebGPU req
 <table>
   <tr valign="top">
     <td width="16%" align="center"><img src="https://img.shields.io/badge/LIVE-34d399?style=for-the-badge" alt="Live"></td>
-    <td>The public site and reader at <a href="https://evatarot.xyz">evatarot.xyz</a>: bilingual landing page, chat reader, pricing, donations and the owner dashboard. The last production release in the verification record is from 22 October 2026 (source <code>2454ec4</code>), and it was still the release being served when the record was last updated on 27 October.</td>
+    <td>The public site and reader at <a href="https://evatarot.xyz">evatarot.xyz</a>: bilingual landing page, card draws and meanings, journal, card library and price list. The last production release in the verification record is from 22 October 2026 (source <code>2454ec4</code>), and it was still the release being served when the record was last updated on 27 October.</td>
     <td width="22%"><a href="TESTING.md">Verification record</a></td>
+  </tr>
+  <tr valign="top">
+    <td align="center"><img src="https://img.shields.io/badge/UNAVAILABLE-96631B?style=for-the-badge" alt="Unavailable"></td>
+    <td>Purchases, bookings, credits, the owner dashboard and online AI replies. They need the shop's database, which could not be reached when this was checked on 23 December 2026. The app says so, keeps the question, and offers card meanings and the on-device reader instead.</td>
+    <td><a href="#configuration">Configuration</a></td>
   </tr>
   <tr valign="top">
     <td align="center"><img src="https://img.shields.io/badge/HELD-96631B?style=for-the-badge" alt="Held"></td>
@@ -111,7 +116,7 @@ Online AI is the default reader, so there is no model download and no WebGPU req
   <tr valign="top">
     <td width="33%"><b>Prerequisites</b><br><sub>Node 24 and npm, as in CI. An OpenAI or Vercel AI Gateway key for online replies; everything else runs without one.</sub></td>
     <td width="33%"><b>Read first</b><br><sub>The <a href="TESTING.md">verification record</a> and the hosted AI settings under <a href="#configuration">Configuration</a>, before anything can spend provider credit.</sub></td>
-    <td width="33%"><b>What the checks prove</b><br><sub><code>npm test</code> runs 326 node:test cases (prompts, storage, commerce, routes, deploy tracing). Live inference, payments and reading quality need the manual checks in the verification record.</sub></td>
+    <td width="33%"><b>What the checks prove</b><br><sub><code>npm test</code> runs 327 node:test cases (prompts, storage, commerce, routes, deploy tracing). Live inference, payments and reading quality need the manual checks in the verification record.</sub></td>
   </tr>
 </table>
 
@@ -123,7 +128,7 @@ cp .env.example .env   # add OPENAI_API_KEY or AI_GATEWAY_API_KEY for online rep
 npm run dev            # Vite on :5173 and the API on :3001, with /api proxied by Vite
 ```
 
-Without a provider the app still runs: the reader says online replies are unavailable and keeps your question, and you can draw cards, open the labelled card reference, and use the calendar, history and card library. Vite on its own (without the API) supports only the optional on-device reader. Keep private `.env*` files out of source archives.
+Without a provider, or when the shop's database cannot be reached, the app still runs: the reader says online replies are unavailable, keeps your question, and offers the labelled card meanings and the on-device reader. The calendar, history and card library work as usual. Vite on its own (without the API) supports only the optional on-device reader. Keep private `.env*` files out of source archives.
 
 ### 2. Check it the way CI does
 
@@ -196,7 +201,7 @@ The settings are listed, with comments, in [`.env.example`](.env.example). Never
 - Where the Web Locks API exists, only one tab per origin can hold a private reader, and another tab is asked to close the existing reader tab. The worker and its lock are released on `pagehide` and on development hot reload. These guards reduce resource conflicts; they do not prove the earlier WebGPU failure is fixed on every device.
 - With the on-device reader selected, inference runs in a dedicated worker and no chat text goes to the app server or an AI provider. Model assets come from Hugging Face and MLC and are cached by WebLLM, where normal browser eviction can remove them.
 - This is a small local model, not ChatGPT. It is prompted to be practical, candid and specific, to admit uncertainty, and to avoid flattery, fixed outcomes, diagnoses or claims about another person's private thoughts. Ten-card and long conversations use bounded excerpts of earlier context and recent dialogue, while the full history stays stored. The runtime uses an 8,192-token context, a 5,400-byte prompt budget and replies of up to 2,560 tokens.
-- Unsupported browsers get a compatibility message and an online-reader option. Saved card meanings are labelled as references, canned text is never substituted for AI, and reference notes include **Reflect on my situation** to ask the chosen reader for a personal reply.
+- Unsupported browsers get a compatibility message and an online-reader option. Saved card meanings are labelled as references and offered when the online reader cannot answer, canned text is never substituted for AI, and reference notes include **Reflect on my situation** to ask the chosen reader for a personal reply.
 - References: [WebLLM](https://webllm.mlc.ai/docs/user/basic_usage.html), [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), [MLC model files](https://huggingface.co/mlc-ai/Qwen3-0.6B-q4f16_1-MLC/tree/main). The runtime and models are Apache 2.0 licensed.
 
 </details>
